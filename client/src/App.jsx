@@ -36,10 +36,12 @@ import {
   LogOut,
   Menu,
   MoreHorizontal,
+  Moon,
   Pencil,
   Plus,
   Search,
   Sparkles,
+  Sun,
   Users,
   X,
 } from "lucide-react";
@@ -105,7 +107,16 @@ function AppRoot() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [toast, setToast] = useState(null);
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("vande-theme") ?? "light",
+  );
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    localStorage.setItem("vande-theme", theme);
+  }, [theme]);
 
   const notify = useCallback((message, type = "success") => {
     setToast({ message, type });
@@ -174,7 +185,13 @@ function AppRoot() {
       <div className="app-shell">
         <Sidebar user={user} onSignOut={signOut} />
         <main className="main-area">
-          <Topbar user={user} />
+          <Topbar
+            user={user}
+            theme={theme}
+            onThemeChange={() =>
+              setTheme((current) => (current === "dark" ? "light" : "dark"))
+            }
+          />
           <div className="page-wrap">
             <Routes>
               <Route path="/" element={<DashboardPage />} />
@@ -204,7 +221,7 @@ function AppRoot() {
 function LoadingPage() {
   return (
     <div className="loading-screen">
-      <div className="brand-mark">V</div>
+      <img className="loading-logo" src="/vande-logo.png" alt="Vande Digital" />
       <LoaderCircle className="spin" size={20} />
     </div>
   );
@@ -232,10 +249,7 @@ function AuthPage({ onAuthenticated }) {
   return (
     <div className="auth-page">
       <div className="auth-brand">
-        <div className="brand-mark">V</div>
-        <span>
-          VANDE <b>DIGITAL</b>
-        </span>
+        <img src="/vande-logo.png" alt="Vande Digital Academy" />
       </div>
       <div className="auth-card">
         <div className="auth-eyebrow">
@@ -307,10 +321,8 @@ function Sidebar({ user, onSignOut }) {
       </button>
       <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
         <div className="sidebar-brand">
-          <div className="brand-mark">V</div>
-          <div className="brand-text">
-            <b>VANDE</b>
-            <span>DIGITAL</span>
+          <div className="sidebar-logo-wrap">
+            <img className="sidebar-logo" src="/vande-logo.png" alt="Vande Digital Academy" />
           </div>
         </div>
         <div className="workspace-switch">
@@ -387,7 +399,7 @@ function Sidebar({ user, onSignOut }) {
   );
 }
 
-function Topbar({ user }) {
+function Topbar({ user, theme, onThemeChange }) {
   return (
     <header className="topbar">
       <div className="breadcrumbs">
@@ -400,6 +412,14 @@ function Topbar({ user }) {
           <CalendarDays size={15} />
           {topbarDate}
         </span>
+        <button
+          className="top-icon theme-toggle"
+          title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          onClick={onThemeChange}
+        >
+          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
         <button className="top-icon" title="Notifications">
           <Bell size={17} />
           <i />
