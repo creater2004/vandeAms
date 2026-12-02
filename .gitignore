@@ -3,3 +3,4 @@ client/dist/
 server/.env
 server/uploads/
 .DS_Store
+.env
