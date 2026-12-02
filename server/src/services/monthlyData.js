@@ -1,7 +1,7 @@
 import Client from '../models/Client.js'
 import DailyUpdate from '../models/DailyUpdate.js'
 import MonthlyPlan from '../models/MonthlyPlan.js'
-import { SERVICES } from '../constants.js'
+import { SERVICES, customServiceKey } from '../constants.js'
 
 const asObject = (value) => {
   if (value instanceof Map) return Object.fromEntries(value)
@@ -9,6 +9,20 @@ const asObject = (value) => {
 }
 
 const planServiceData = (plan) => asObject(plan.services)
+
+const defaultPlanServices = (client) => ({
+  ...asObject(client.defaultServices),
+  ...Object.fromEntries(
+    client.customServices.map((service) => [
+      customServiceKey(service._id),
+      {
+        name: service.name,
+        targetQuantity: service.targetQuantity,
+        description: service.description,
+      },
+    ]),
+  ),
+})
 
 export const getMonthlyRows = async (month, { activeOnly = true } = {}) => {
   const clientFilter = activeOnly ? { status: 'active' } : {}
@@ -23,7 +37,7 @@ export const getMonthlyRows = async (month, { activeOnly = true } = {}) => {
             $setOnInsert: {
               clientId: client._id,
               month,
-              services: asObject(client.defaultServices),
+              services: defaultPlanServices(client),
             },
           },
           { upsert: true, setDefaultsOnInsert: true },
@@ -58,10 +72,15 @@ export const getMonthlyRows = async (month, { activeOnly = true } = {}) => {
       const plan = planByClient.get(client._id.toString())
       if (!plan) return null
       const planServices = planServiceData(plan)
+      const serviceKeys = new Set([
+        ...Object.keys(SERVICES),
+        ...Object.keys(planServices),
+      ])
       const services = Object.fromEntries(
-        Object.keys(SERVICES).map((service) => [
+        [...serviceKeys].map((service) => [
           service,
           {
+            name: planServices[service]?.name || SERVICES[service] || service,
             targetQuantity: planServices[service]?.targetQuantity ?? 0,
             description: planServices[service]?.description ?? '',
             completedQuantity:

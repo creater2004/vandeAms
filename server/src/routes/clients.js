@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import multer from 'multer'
 import Client from '../models/Client.js'
 import { requireAuth } from '../middleware/auth.js'
-import { parseServices } from '../utils/validation.js'
+import { parseCustomServices, parseServices } from '../utils/validation.js'
 
 const router = Router()
 const uploadDirectory = fileURLToPath(new URL('../../uploads', import.meta.url))
@@ -71,6 +71,10 @@ const clientFields = (body, existing = {}) => {
     defaultServices: body.defaultServices
       ? parseServices(body.defaultServices, 'defaultServices')
       : existing.defaultServices,
+    customServices:
+      body.customServices !== undefined
+        ? parseCustomServices(body.customServices, existing.customServices ?? [])
+        : existing.customServices ?? [],
   }
 }
 

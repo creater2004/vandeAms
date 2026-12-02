@@ -15,4 +15,9 @@ export const serviceDefaults = () =>
     ]),
   )
 
+export const customServiceKey = (id) => `custom_${id.toString()}`
+export const isCustomServiceKey = (service) => /^custom_[a-f\d]{24}$/i.test(service)
+export const isServiceKey = (service) =>
+  Object.hasOwn(SERVICES, service) || isCustomServiceKey(service)
+
 export const isValidMonth = (month) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month)

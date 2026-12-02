@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { SERVICES } from '../constants.js'
+import { isServiceKey } from '../constants.js'
 
 const dailyUpdateSchema = new mongoose.Schema(
   {
@@ -10,7 +10,11 @@ const dailyUpdateSchema = new mongoose.Schema(
       index: true,
     },
     month: { type: String, required: true, match: /^\d{4}-(0[1-9]|1[0-2])$/ },
-    service: { type: String, required: true, enum: Object.keys(SERVICES) },
+    service: {
+      type: String,
+      required: true,
+      validate: { validator: isServiceKey, message: 'Unsupported service.' },
+    },
     date: { type: Date, required: true },
     completedQuantity: { type: Number, required: true, min: 1, validate: Number.isInteger },
     remark: { type: String, trim: true, maxlength: 1000, default: '' },

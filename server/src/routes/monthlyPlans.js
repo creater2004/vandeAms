@@ -2,6 +2,7 @@ import { Router } from 'express'
 import Client from '../models/Client.js'
 import MonthlyPlan from '../models/MonthlyPlan.js'
 import { requireAuth } from '../middleware/auth.js'
+import { customServiceKey } from '../constants.js'
 import { getMonthlyRows, getPlanTargets } from '../services/monthlyData.js'
 import { parseMonth, parseServices } from '../utils/validation.js'
 
@@ -23,7 +24,13 @@ router.post('/', async (req, res, next) => {
     const month = parseMonth(String(req.body.month ?? ''))
     const client = await Client.findById(req.body.clientId)
     if (!client) return res.status(404).json({ message: 'Client not found.' })
-    const services = parseServices(req.body.services ?? {})
+    const customNames = Object.fromEntries(
+      client.customServices.map((service) => [
+        customServiceKey(service._id),
+        service.name,
+      ]),
+    )
+    const services = parseServices(req.body.services ?? {}, 'services', customNames)
     const plan = await MonthlyPlan.findOneAndUpdate(
       { clientId: client._id, month },
       { $set: { services }, $setOnInsert: { clientId: client._id, month } },
@@ -53,7 +60,13 @@ router.put('/:id', async (req, res, next) => {
     if (req.body.month && parseMonth(String(req.body.month)) !== plan.month) {
       return res.status(400).json({ message: 'A monthly plan cannot be moved to another month.' })
     }
-    plan.services = parseServices(req.body.services)
+    const existingServices = getPlanTargets(plan)
+    const customNames = Object.fromEntries(
+      Object.entries(existingServices)
+        .filter(([service]) => service.startsWith('custom_'))
+        .map(([service, config]) => [service, config.name]),
+    )
+    plan.services = parseServices(req.body.services, 'services', customNames)
     await plan.save()
     res.json({
       data: { ...plan.toObject(), services: getPlanTargets(plan) },

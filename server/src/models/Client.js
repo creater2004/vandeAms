@@ -9,6 +9,12 @@ const serviceSchema = new mongoose.Schema(
   { _id: false },
 )
 
+const customServiceSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  targetQuantity: { type: Number, min: 0, default: 0 },
+  description: { type: String, trim: true, maxlength: 500, default: '' },
+})
+
 const clientSchema = new mongoose.Schema(
   {
     businessName: { type: String, required: true, trim: true, maxlength: 160 },
@@ -19,6 +25,7 @@ const clientSchema = new mongoose.Schema(
     additionalNotes: { type: String, trim: true, maxlength: 3000, default: '' },
     status: { type: String, enum: ['active', 'inactive'], default: 'active' },
     defaultServices: { type: Map, of: serviceSchema, default: serviceDefaults },
+    customServices: { type: [customServiceSchema], default: [] },
   },
   { timestamps: true },
 )

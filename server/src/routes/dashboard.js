@@ -11,16 +11,25 @@ router.get('/', async (req, res, next) => {
   try {
     const month = parseMonth(String(req.query.month ?? ''))
     const rows = await getMonthlyRows(month)
+    const serviceNames = new Map(Object.entries(SERVICES))
+    for (const row of rows) {
+      for (const [service, value] of Object.entries(row.services)) {
+        serviceNames.set(service, value.name || service)
+      }
+    }
     const serviceTotals = Object.fromEntries(
-      Object.keys(SERVICES).map((service) => [
+      [...serviceNames].map(([service, name]) => [
         service,
-        rows.reduce(
+        {
+          name,
+          ...rows.reduce(
           (sum, row) => ({
-            target: sum.target + row.services[service].targetQuantity,
-            completed: sum.completed + row.services[service].completedQuantity,
+            target: sum.target + (row.services[service]?.targetQuantity ?? 0),
+            completed: sum.completed + (row.services[service]?.completedQuantity ?? 0),
           }),
           { target: 0, completed: 0 },
-        ),
+          ),
+        },
       ]),
     )
     const totalTarget = rows.reduce(
@@ -67,7 +76,6 @@ router.get('/', async (req, res, next) => {
         }),
         services: Object.entries(serviceTotals).map(([service, totals]) => ({
           service,
-          name: SERVICES[service],
           ...totals,
           remaining: Math.max(0, totals.target - totals.completed),
         })),

@@ -1,7 +1,9 @@
 import { Router } from 'express'
 import Client from '../models/Client.js'
 import DailyUpdate from '../models/DailyUpdate.js'
-import { SERVICES, isValidMonth } from '../constants.js'
+import MonthlyPlan from '../models/MonthlyPlan.js'
+import { getMonthlyRows } from '../services/monthlyData.js'
+import { customServiceKey, isServiceKey, isValidMonth } from '../constants.js'
 import { requireAuth } from '../middleware/auth.js'
 
 const router = Router()
@@ -20,8 +22,8 @@ const parseUpdate = (body) => {
     error.status = 400
     throw error
   }
-  if (!Object.hasOwn(SERVICES, body.service)) {
-    const error = new Error('Select one of the six supported services.')
+  if (!isServiceKey(body.service)) {
+    const error = new Error('Select a supported service.')
     error.status = 400
     throw error
   }
@@ -39,6 +41,22 @@ router.post('/', async (req, res, next) => {
     const values = parseUpdate(req.body)
     const client = await Client.findById(req.body.clientId)
     if (!client) return res.status(404).json({ message: 'Client not found.' })
+    if (values.service.startsWith('custom_')) {
+      const service = client.customServices.find(
+        (item) => customServiceKey(item._id) === values.service,
+      )
+      if (!service) {
+        return res.status(400).json({ message: 'This custom service is not assigned to the client.' })
+      }
+      let plan = await MonthlyPlan.findOne({ clientId: client._id, month: values.month })
+      if (!plan && client.status === 'active') {
+        await getMonthlyRows(values.month)
+        plan = await MonthlyPlan.findOne({ clientId: client._id, month: values.month })
+      }
+      if (!plan?.services.has(values.service)) {
+        return res.status(400).json({ message: 'This custom service is not included in the selected month’s plan.' })
+      }
+    }
     const update = await DailyUpdate.create({
       ...values,
       clientId: client._id,
@@ -63,7 +81,7 @@ router.get('/', async (req, res, next) => {
       filter.month = month
     }
     if (service) {
-      if (!Object.hasOwn(SERVICES, service)) {
+      if (!isServiceKey(service)) {
         return res.status(400).json({ message: 'Unsupported service.' })
       }
       filter.service = service

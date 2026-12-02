@@ -61,6 +61,17 @@ const SERVICES = [
   { key: "gmbPost", name: "GMB Post", short: "GMB" },
   { key: "adVideos", name: "Ad Videos", short: "Ad videos" },
 ];
+const SERVICE_KEYS = new Set(SERVICES.map(({ key }) => key));
+const planServiceOptions = (services = {}) => [
+  ...SERVICES,
+  ...Object.entries(services)
+    .filter(([key]) => !SERVICE_KEYS.has(key))
+    .map(([key, value]) => ({
+      key,
+      name: value.name || key,
+      short: value.name || key,
+    })),
+];
 const today = new Date();
 const localMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
 const topbarDate = today.toLocaleDateString("en-IN", {
@@ -808,6 +819,13 @@ function ClientsPage({ notify }) {
       Object.entries(form).forEach(([key, value]) => {
         if (key === "defaultServices")
           payload.append(key, JSON.stringify(value));
+        else if (key === "customServices")
+          payload.append(
+            key,
+            JSON.stringify(
+              value.map(({ localKey: _localKey, ...service }) => service),
+            ),
+          );
         else if (value !== undefined && value !== null)
           payload.append(key, value);
       });
@@ -955,23 +973,37 @@ function ClientsPage({ notify }) {
                     </td>
                     <td>
                       <div className="service-tags">
-                        {SERVICES.filter(
-                          ({ key }) =>
-                            (client.defaultServices?.[key]?.targetQuantity ??
-                              0) > 0,
-                        )
+                        {[
+                          ...SERVICES.filter(
+                            ({ key }) =>
+                              (client.defaultServices?.[key]?.targetQuantity ??
+                                0) > 0,
+                          ),
+                          ...(client.customServices ?? [])
+                            .filter((service) => service.targetQuantity > 0)
+                            .map((service) => ({
+                              key: `custom_${service._id}`,
+                              short: service.name,
+                            })),
+                        ]
                           .slice(0, 3)
                           .map((service) => (
                             <span key={service.key}>{service.short}</span>
                           ))}
-                        {Object.values(client.defaultServices ?? {}).filter(
-                          (service) => service.targetQuantity > 0,
-                        ).length > 3 && (
+                        {[
+                          ...Object.values(client.defaultServices ?? {}),
+                          ...(client.customServices ?? []),
+                        ].filter((service) => service.targetQuantity > 0).length >
+                          3 && (
                           <span>
                             +
-                            {Object.values(client.defaultServices).filter(
-                              (service) => service.targetQuantity > 0,
-                            ).length - 3}
+                            {
+                              [
+                                ...Object.values(client.defaultServices ?? {}),
+                                ...(client.customServices ?? []),
+                              ].filter((service) => service.targetQuantity > 0)
+                                .length - 3
+                            }
                           </span>
                         )}
                       </div>
@@ -1086,6 +1118,11 @@ function ClientFormModal({ client, onClose, onSave, saving }) {
     additionalNotes: client?.additionalNotes ?? "",
     status: client?.status ?? "active",
     defaultServices,
+    customServices:
+      client?.customServices?.map((service, index) => ({
+        ...service,
+        localKey: service._id ?? `custom-${index}`,
+      })) ?? [],
     quotation: null,
   });
   const setField = (key, value) =>
@@ -1098,9 +1135,19 @@ function ClientFormModal({ client, onClose, onSave, saving }) {
         [key]: { ...current.defaultServices[key], [field]: value },
       },
     }));
+  const setCustomService = (index, field, value) =>
+    setForm((current) => ({
+      ...current,
+      customServices: current.customServices.map((service, itemIndex) =>
+        itemIndex === index ? { ...service, [field]: value } : service,
+      ),
+    }));
   const submit = (event) => {
     event.preventDefault();
     const values = { ...form };
+    values.customServices = form.customServices.map(
+      ({ localKey: _localKey, ...service }) => service,
+    );
     if (!values.quotation) delete values.quotation;
     onSave(values);
   };
@@ -1241,6 +1288,90 @@ function ClientFormModal({ client, onClose, onSave, saving }) {
             </div>
           ))}
         </div>
+        <div className="custom-service-heading">
+          <div>
+            <b>Custom services</b>
+            <span>Tracked separately for this client in each monthly plan.</span>
+          </div>
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() =>
+              setForm((current) => ({
+                ...current,
+                customServices: [
+                  ...current.customServices,
+                  {
+                    localKey: globalThis.crypto.randomUUID(),
+                    name: "",
+                    targetQuantity: 0,
+                    description: "",
+                  },
+                ],
+              }))
+            }
+          >
+            <Plus size={15} /> Add custom service
+          </button>
+        </div>
+        {form.customServices.length > 0 && (
+          <div className="custom-service-list">
+            {form.customServices.map((service, index) => (
+              <div className="custom-service-row" key={service.localKey}>
+                <input
+                  aria-label="Custom service name"
+                  required
+                  maxLength={80}
+                  value={service.name}
+                  onChange={(event) =>
+                    setCustomService(index, "name", event.target.value)
+                  }
+                  placeholder="Service name"
+                />
+                <input
+                  aria-label={`${service.name || "Custom service"} target quantity`}
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={service.targetQuantity}
+                  onChange={(event) =>
+                    setCustomService(
+                      index,
+                      "targetQuantity",
+                      event.target.value === "" ? "" : Number(event.target.value),
+                    )
+                  }
+                  placeholder="Monthly target"
+                />
+                <input
+                  aria-label={`${service.name || "Custom service"} notes`}
+                  maxLength={500}
+                  value={service.description}
+                  onChange={(event) =>
+                    setCustomService(index, "description", event.target.value)
+                  }
+                  placeholder="Format or service notes (optional)"
+                />
+                <button
+                  type="button"
+                  className="icon-button danger-hover"
+                  title={`Remove ${service.name || "custom service"}`}
+                  onClick={() =>
+                    setForm((current) => ({
+                      ...current,
+                      customServices: current.customServices.filter(
+                        (_, itemIndex) => itemIndex !== index,
+                      ),
+                    }))
+                  }
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="modal-actions">
           <button
             type="button"
@@ -1343,14 +1474,24 @@ function ClientDetailsPage({ notify }) {
             </div>
           </div>
           <div className="detail-service-list">
-            {SERVICES.map(({ key, name }) => (
+            {[
+              ...SERVICES,
+              ...(client.customServices ?? []).map((service) => ({
+                key: `custom_${service._id}`,
+                name: service.name,
+                targetQuantity: service.targetQuantity,
+                description: service.description,
+              })),
+            ].map(({ key, name, targetQuantity, description }) => (
               <div key={key}>
                 <div>
                   <b>{name}</b>
-                  <span>{defaults[key]?.description || "No format notes"}</span>
+                  <span>
+                    {(description ?? defaults[key]?.description) || "No format notes"}
+                  </span>
                 </div>
                 <strong>
-                  {defaults[key]?.targetQuantity ?? 0}
+                  {targetQuantity ?? defaults[key]?.targetQuantity ?? 0}
                   <small> / month</small>
                 </strong>
               </div>
@@ -1451,6 +1592,10 @@ function WorksheetPage({ notify }) {
       }),
     [rows, search],
   );
+  const worksheetServices = useMemo(
+    () => planServiceOptions(Object.assign({}, ...rows.map((row) => row.services))),
+    [rows],
+  );
 
   const columns = useMemo(
     () => [
@@ -1506,19 +1651,23 @@ function WorksheetPage({ notify }) {
             : "—",
         enableSorting: false,
       },
-      ...SERVICES.map(({ key, name }) => ({
+      ...worksheetServices.map(({ key, name }) => ({
         id: key,
         header: name.toUpperCase(),
-        accessorFn: (row) => row.services[key].completedQuantity,
+        accessorFn: (row) => row.services[key]?.completedQuantity ?? 0,
         cell: ({ row }) => (
           <button
             className="sheet-progress"
             onClick={() => setHistory({ row: row.original, service: key })}
             title={`Open ${name} history`}
           >
-            <b>{moneyless(row.original.services[key].completedQuantity)}</b>
+            <b>
+              {moneyless(row.original.services[key]?.completedQuantity ?? 0)}
+            </b>
             <span>/</span>
-            <span>{moneyless(row.original.services[key].targetQuantity)}</span>
+            <span>
+              {moneyless(row.original.services[key]?.targetQuantity ?? 0)}
+            </span>
           </button>
         ),
         enableSorting: false,
@@ -1547,7 +1696,7 @@ function WorksheetPage({ notify }) {
         enableSorting: false,
       },
     ],
-    [notify],
+    [notify, worksheetServices],
   );
   // TanStack Table uses a mutable instance that is intentionally not compiler-memoized.
   // oxlint-disable-next-line react/incompatible-library
@@ -1566,7 +1715,7 @@ function WorksheetPage({ notify }) {
       "Client Name",
       "Contact Number",
       "Renewal Date",
-      ...SERVICES.map(({ name }) => name),
+      ...worksheetServices.map(({ name }) => name),
       "Quotation",
     ];
     const csvRows = table
@@ -1577,9 +1726,9 @@ function WorksheetPage({ notify }) {
         original.client.clientName,
         original.client.contactNumber ?? "",
         original.client.renewalDateDay ?? "",
-        ...SERVICES.map(
+        ...worksheetServices.map(
           ({ key }) =>
-            `${original.services[key].completedQuantity}/${original.services[key].targetQuantity}`,
+            `${original.services[key]?.completedQuantity ?? 0}/${original.services[key]?.targetQuantity ?? 0}`,
         ),
         original.client.quotationPath ? "Available" : "",
       ]);
@@ -1808,6 +1957,7 @@ function DailyUpdateModal({ month, rows, onClose, onSaved, notify, initial }) {
   const [busy, setBusy] = useState(false);
   const row = rows.find((item) => item.clientId === clientId);
   const servicePlan = row?.services[service];
+  const serviceOptions = planServiceOptions(row?.services);
   const remaining = servicePlan
     ? Math.max(0, servicePlan.targetQuantity - servicePlan.completedQuantity)
     : 0;
@@ -1856,7 +2006,10 @@ function DailyUpdateModal({ month, rows, onClose, onSaved, notify, initial }) {
           <select
             required
             value={clientId}
-            onChange={(event) => setClientId(event.target.value)}
+            onChange={(event) => {
+              setClientId(event.target.value);
+              setService("reels");
+            }}
           >
             <option value="">Select a client</option>
             {rows.map((item) => (
@@ -1872,7 +2025,7 @@ function DailyUpdateModal({ month, rows, onClose, onSaved, notify, initial }) {
             value={service}
             onChange={(event) => setService(event.target.value)}
           >
-            {SERVICES.map(({ key, name }) => (
+            {serviceOptions.map(({ key, name }) => (
               <option value={key} key={key}>
                 {name}
               </option>
@@ -2027,7 +2180,7 @@ function HistoryModal({ history, month, notify, onClose, onChanged }) {
           <h2>
             {row.client.businessName}{" "}
             <span className="title-muted">
-              / {SERVICES.find((item) => item.key === service)?.name}
+            / {serviceData.name ?? SERVICES.find((item) => item.key === service)?.name ?? service}
             </span>
           </h2>
           <p>{row.client.clientName}</p>
@@ -2221,12 +2374,9 @@ function HistoryModal({ history, month, notify, onClose, onChanged }) {
 function TargetModal({ plan, month, onClose, notify, onSaved }) {
   const [services, setServices] = useState(() =>
     Object.fromEntries(
-      SERVICES.map(({ key }) => [
+      Object.entries(plan.services).map(([key, config]) => [
         key,
-        {
-          targetQuantity: plan.services[key].targetQuantity,
-          description: plan.services[key].description,
-        },
+        { ...config },
       ]),
     ),
   );
@@ -2265,7 +2415,7 @@ function TargetModal({ plan, month, onClose, notify, onSaved }) {
         </button>
       </div>
       <form className="stack-form target-form" onSubmit={submit}>
-        {SERVICES.map(({ key, name }) => (
+        {planServiceOptions(services).map(({ key, name }) => (
           <div className="target-edit-row" key={key}>
             <label>
               {name}
@@ -2334,11 +2484,12 @@ function ReportsPage() {
   useEffect(() => {
     load();
   }, [load]);
+  const reportServices = report?.serviceDefinitions ?? SERVICES;
   const exportCsv = () => {
     if (!report) return;
     const headers = [
       "Client",
-      ...SERVICES.flatMap(({ name }) => [
+      ...reportServices.flatMap(({ name }) => [
         `${name} Target`,
         `${name} Completed`,
         `${name} Remaining`,
@@ -2350,10 +2501,10 @@ function ReportsPage() {
     ];
     const records = report.rows.map((row) => [
       row.businessName,
-      ...SERVICES.flatMap(({ key }) => [
-        row.services[key].target,
-        row.services[key].completed,
-        row.services[key].remaining,
+      ...reportServices.flatMap(({ key }) => [
+        row.services[key]?.target ?? 0,
+        row.services[key]?.completed ?? 0,
+        row.services[key]?.remaining ?? 0,
       ]),
       row.target,
       row.completed,
@@ -2426,7 +2577,7 @@ function ReportsPage() {
                     <thead>
                       <tr>
                         <th>CLIENT</th>
-                        {SERVICES.map(({ key, name }) => (
+                        {reportServices.map(({ key, name }) => (
                           <th key={key}>
                             {name.toUpperCase()}
                             <small>T / C / R</small>
@@ -2445,14 +2596,14 @@ function ReportsPage() {
                             <b>{row.businessName}</b>
                             <small>{row.clientName}</small>
                           </td>
-                          {SERVICES.map(({ key }) => (
+                          {reportServices.map(({ key }) => (
                             <td key={key}>
                               <span className="report-quantity">
-                                {row.services[key].target}
+                                {row.services[key]?.target ?? 0}
                                 <i>/</i>
-                                <b>{row.services[key].completed}</b>
+                                <b>{row.services[key]?.completed ?? 0}</b>
                                 <i>/</i>
-                                {row.services[key].remaining}
+                                {row.services[key]?.remaining ?? 0}
                               </span>
                             </td>
                           ))}
@@ -2479,14 +2630,14 @@ function ReportsPage() {
                     <tfoot>
                       <tr>
                         <td>TOTAL</td>
-                        {SERVICES.map(({ key }) => (
+                        {reportServices.map(({ key }) => (
                           <td key={key}>
                             <span className="report-quantity">
-                              {report.services[key].target}
+                              {report.services[key]?.target ?? 0}
                               <i>/</i>
-                              <b>{report.services[key].completed}</b>
+                              <b>{report.services[key]?.completed ?? 0}</b>
                               <i>/</i>
-                              {report.services[key].remaining}
+                              {report.services[key]?.remaining ?? 0}
                             </span>
                           </td>
                         ))}
@@ -2520,8 +2671,12 @@ function ReportsPage() {
                 </div>
               </div>
               <div className="service-report-grid">
-                {SERVICES.map(({ key, name }, index) => {
-                  const data = report.services[key];
+                {reportServices.map(({ key, name }, index) => {
+                  const data = report.services[key] ?? {
+                    target: 0,
+                    completed: 0,
+                    remaining: 0,
+                  };
                   const percent = data.target
                     ? Math.min(
                         100,

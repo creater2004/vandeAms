@@ -13,6 +13,7 @@ const formatReportRows = (rows) =>
       Object.entries(row.services).map(([key, value]) => [
         key,
         {
+          name: value.name,
           target: value.targetQuantity,
           completed: value.completedQuantity,
           remaining: Math.max(0, value.targetQuantity - value.completedQuantity),
@@ -45,17 +46,26 @@ router.get('/monthly', async (req, res, next) => {
       }),
       { target: 0, completed: 0, remaining: 0 },
     )
+    const serviceNames = new Map(Object.entries(SERVICES))
+    for (const row of data) {
+      for (const [service, value] of Object.entries(row.services)) {
+        serviceNames.set(service, value.name || service)
+      }
+    }
     const serviceTotals = Object.fromEntries(
-      Object.keys(SERVICES).map((service) => [
+      [...serviceNames].map(([service, name]) => [
         service,
-        data.reduce(
+        {
+          name,
+          ...data.reduce(
           (sum, row) => ({
-            target: sum.target + row.services[service].target,
-            completed: sum.completed + row.services[service].completed,
-            remaining: sum.remaining + row.services[service].remaining,
+            target: sum.target + (row.services[service]?.target ?? 0),
+            completed: sum.completed + (row.services[service]?.completed ?? 0),
+            remaining: sum.remaining + (row.services[service]?.remaining ?? 0),
           }),
           { target: 0, completed: 0, remaining: 0 },
-        ),
+          ),
+        },
       ]),
     )
     res.json({
@@ -69,6 +79,7 @@ router.get('/monthly', async (req, res, next) => {
             : 0,
         },
         services: serviceTotals,
+        serviceDefinitions: [...serviceNames].map(([key, name]) => ({ key, name })),
       },
     })
   } catch (error) {

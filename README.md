@@ -27,4 +27,4 @@ The API runs on port 5001 and the frontend on port 5173 by default. Quotation fi
 
 ## Data behavior
 
-Client service quantities are defaults for future monthly plans. A client gets an independent plan the first time a month is opened; later default edits do not rewrite that plan or prior months. Completed totals are aggregated from daily update records. Moving a client to inactive preserves its plans and history.
+Client service quantities are defaults for future monthly plans. Client-specific custom services use stable IDs and are tracked in monthly plans, daily updates, the worksheet, dashboards, and reports. A client gets an independent plan the first time a month is opened; later default edits do not rewrite that plan or prior months. Custom service names and targets are snapshotted per month, so renaming or removing a service does not change historical records. Completed totals are aggregated from daily update records. Moving a client to inactive preserves its plans and history.

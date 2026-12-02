@@ -3,6 +3,7 @@ import { serviceDefaults } from '../constants.js'
 
 const serviceSchema = new mongoose.Schema(
   {
+    name: { type: String, trim: true, maxlength: 80, default: '' },
     targetQuantity: { type: Number, min: 0, default: 0 },
     description: { type: String, trim: true, maxlength: 500, default: '' },
   },
