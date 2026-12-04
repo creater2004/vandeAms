@@ -169,12 +169,18 @@ function AppRoot() {
     setToken(null);
     setUser(null);
   };
+  const toggleTheme = () =>
+    setTheme((current) => (current === "dark" ? "light" : "dark"));
 
   if (authLoading) return <LoadingPage />;
   if (!token || !user) {
     return (
       <>
-        <AuthPage onAuthenticated={onAuthenticated} />
+        <AuthPage
+          onAuthenticated={onAuthenticated}
+          theme={theme}
+          onThemeChange={toggleTheme}
+        />
         <Toast toast={toast} />
       </>
     );
@@ -188,9 +194,7 @@ function AppRoot() {
           <Topbar
             user={user}
             theme={theme}
-            onThemeChange={() =>
-              setTheme((current) => (current === "dark" ? "light" : "dark"))
-            }
+            onThemeChange={toggleTheme}
           />
           <div className="page-wrap">
             <Routes>
@@ -227,7 +231,7 @@ function LoadingPage() {
   );
 }
 
-function AuthPage({ onAuthenticated }) {
+function AuthPage({ onAuthenticated, theme, onThemeChange }) {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -251,6 +255,15 @@ function AuthPage({ onAuthenticated }) {
       <div className="auth-brand">
         <img src="/logo-transparent.png" alt="Vande Digital" />
       </div>
+      <button
+        type="button"
+        className="top-icon theme-toggle auth-theme-toggle"
+        title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+        aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+        onClick={onThemeChange}
+      >
+        {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+      </button>
       <div className="auth-card">
         <div className="auth-eyebrow">
           <span className="dot" /> INTERNAL WORKSPACE
