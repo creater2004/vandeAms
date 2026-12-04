@@ -706,9 +706,8 @@ a { color: inherit; text-decoration: none; }
   border-color: #e3bd0e !important;
 }
 
-:root[data-theme="light"] .auth-brand img,
-:root[data-theme="light"] .loading-logo {
-  filter: drop-shadow(0 0 7px rgba(255, 255, 255, .85)) drop-shadow(0 8px 14px rgba(0, 0, 0, .5));
+:root[data-theme="light"] .auth-brand img {
+  filter: none;
 }
 :root[data-theme="dark"] .auth-brand img {
   filter: brightness(1.22) drop-shadow(0 0 8px rgba(255, 255, 255, .95)) drop-shadow(0 8px 14px rgba(0, 0, 0, .55));
