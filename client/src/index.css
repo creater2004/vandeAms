@@ -54,7 +54,7 @@ a { color: inherit; text-decoration: none; }
   object-fit: contain;
   background: transparent;
   border-radius: 0;
-  filter: brightness(1.08) drop-shadow(0 0 8px rgba(255, 255, 255, .85));
+  filter: brightness(1.08) drop-shadow(0 0 3px rgba(255, 255, 255, .6));
 }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px 10px 10px 3px; color: #20211f; background: var(--yellow); font-weight: 850; font-size: 23px; font-style: italic; }
 .brand-text { display: grid; gap: 0; line-height: 1.05; letter-spacing: 1.8px; font-size: 16px; }
@@ -196,7 +196,7 @@ a { color: inherit; text-decoration: none; }
 .month-value input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .month-value svg { color: #9b9d95; }
 .loading-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 13px; background: #f7f7f4; color: #8e9089; }
-.loading-logo { width: 150px; height: 124px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(36, 37, 34, .12)); }
+.loading-logo { width: 150px; height: 124px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(36, 37, 34, .12)); }
 .loading-screen .brand-mark { margin-right: 2px; }
 .loading-inline { min-height: 160px; display: flex; align-items: center; justify-content: center; gap: 9px; color: #969891; font-size: 14px; }
 .spin { animation: spin 1s linear infinite; }
@@ -253,7 +253,7 @@ a { color: inherit; text-decoration: none; }
   width: 210px;
   height: 173px;
   object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(36, 37, 34, .14));
+  filter: drop-shadow(0 3px 6px rgba(36, 37, 34, .14));
 }
 .auth-brand b { font-weight: 750; }
 .auth-card { width: min(100%, 410px); padding: 34px 35px 25px; border: 1px solid #eeeeea; border-radius: 12px; background: #fff; box-shadow: 0 12px 40px #27281a0c; }
@@ -703,14 +703,14 @@ a { color: inherit; text-decoration: none; }
 
 :root[data-theme="light"] .auth-brand img,
 :root[data-theme="light"] .loading-logo {
-  filter: drop-shadow(0 10px 16px rgba(36, 37, 34, .16));
+  filter: drop-shadow(0 3px 6px rgba(36, 37, 34, .14));
 }
 :root[data-theme="dark"] .auth-brand img,
 :root[data-theme="dark"] .loading-logo {
-  filter: brightness(1.22) drop-shadow(0 8px 14px rgba(0, 0, 0, .32));
+  filter: brightness(1.22) drop-shadow(0 3px 6px rgba(0, 0, 0, .2));
 }
 :root[data-theme="dark"] .sidebar-logo {
-  filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 255, 255, .85));
+  filter: brightness(1.18) drop-shadow(0 0 3px rgba(255, 255, 255, .6));
 }
 
 @media (max-width: 1150px) {

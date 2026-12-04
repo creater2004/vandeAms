@@ -221,7 +221,7 @@ function AppRoot() {
 function LoadingPage() {
   return (
     <div className="loading-screen">
-      <img className="loading-logo" src="/vande-logo.png" alt="Vande Digital" />
+      <img className="loading-logo" src="/logo-transparent.png" alt="Vande Digital" />
       <LoaderCircle className="spin" size={20} />
     </div>
   );
@@ -249,7 +249,7 @@ function AuthPage({ onAuthenticated }) {
   return (
     <div className="auth-page">
       <div className="auth-brand">
-        <img src="/vande-logo.png" alt="Vande Digital Academy" />
+        <img src="/logo-transparent.png" alt="Vande Digital" />
       </div>
       <div className="auth-card">
         <div className="auth-eyebrow">
@@ -324,8 +324,8 @@ function Sidebar({ user, onSignOut }) {
           <div className="sidebar-logo-wrap">
             <img
               className="sidebar-logo"
-              src="/vande-logo.png"
-              alt="Vande Digital Academy"
+              src="/logo-transparent.png"
+              alt="Vande Digital"
             />
           </div>
         </div>
