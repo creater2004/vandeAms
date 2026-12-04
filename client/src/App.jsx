@@ -322,7 +322,11 @@ function Sidebar({ user, onSignOut }) {
       <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
         <div className="sidebar-brand">
           <div className="sidebar-logo-wrap">
-            <img className="sidebar-logo" src="/vande-logo.png" alt="Vande Digital Academy" />
+            <img
+              className="sidebar-logo"
+              src="/vande-logo.png"
+              alt="Vande Digital Academy"
+            />
           </div>
         </div>
         <div className="workspace-switch">
@@ -414,8 +418,12 @@ function Topbar({ user, theme, onThemeChange }) {
         </span>
         <button
           className="top-icon theme-toggle"
-          title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          title={
+            theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+          }
+          aria-label={
+            theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+          }
           onClick={onThemeChange}
         >
           {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
@@ -1013,17 +1021,15 @@ function ClientsPage({ notify }) {
                         {[
                           ...Object.values(client.defaultServices ?? {}),
                           ...(client.customServices ?? []),
-                        ].filter((service) => service.targetQuantity > 0).length >
-                          3 && (
+                        ].filter((service) => service.targetQuantity > 0)
+                          .length > 3 && (
                           <span>
                             +
-                            {
-                              [
-                                ...Object.values(client.defaultServices ?? {}),
-                                ...(client.customServices ?? []),
-                              ].filter((service) => service.targetQuantity > 0)
-                                .length - 3
-                            }
+                            {[
+                              ...Object.values(client.defaultServices ?? {}),
+                              ...(client.customServices ?? []),
+                            ].filter((service) => service.targetQuantity > 0)
+                              .length - 3}
                           </span>
                         )}
                       </div>
@@ -1311,7 +1317,9 @@ function ClientFormModal({ client, onClose, onSave, saving }) {
         <div className="custom-service-heading">
           <div>
             <b>Custom services</b>
-            <span>Tracked separately for this client in each monthly plan.</span>
+            <span>
+              Tracked separately for this client in each monthly plan.
+            </span>
           </div>
           <button
             type="button"
@@ -1359,7 +1367,9 @@ function ClientFormModal({ client, onClose, onSave, saving }) {
                     setCustomService(
                       index,
                       "targetQuantity",
-                      event.target.value === "" ? "" : Number(event.target.value),
+                      event.target.value === ""
+                        ? ""
+                        : Number(event.target.value),
                     )
                   }
                   placeholder="Monthly target"
@@ -1507,7 +1517,8 @@ function ClientDetailsPage({ notify }) {
                 <div>
                   <b>{name}</b>
                   <span>
-                    {(description ?? defaults[key]?.description) || "No format notes"}
+                    {(description ?? defaults[key]?.description) ||
+                      "No format notes"}
                   </span>
                 </div>
                 <strong>
@@ -1613,7 +1624,8 @@ function WorksheetPage({ notify }) {
     [rows, search],
   );
   const worksheetServices = useMemo(
-    () => planServiceOptions(Object.assign({}, ...rows.map((row) => row.services))),
+    () =>
+      planServiceOptions(Object.assign({}, ...rows.map((row) => row.services))),
     [rows],
   );
 
@@ -2200,7 +2212,10 @@ function HistoryModal({ history, month, notify, onClose, onChanged }) {
           <h2>
             {row.client.businessName}{" "}
             <span className="title-muted">
-            / {serviceData.name ?? SERVICES.find((item) => item.key === service)?.name ?? service}
+              /{" "}
+              {serviceData.name ??
+                SERVICES.find((item) => item.key === service)?.name ??
+                service}
             </span>
           </h2>
           <p>{row.client.clientName}</p>

@@ -41,21 +41,20 @@ a { color: inherit; text-decoration: none; }
 .sidebar-logo-wrap {
   display: grid;
   place-items: center;
-  width: 172px;
-  height: 146px;
+  width: 194px;
+  height: 165px;
   margin: -10px 0 -17px -8px;
-  border: 1px solid #f1eee2;
+  border: 0;
   border-radius: 10px;
-  background: #fffdf5;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, .22);
+  background: transparent;
 }
 .sidebar-logo {
-  width: 158px;
-  height: 130px;
+  width: 180px;
+  height: 149px;
   object-fit: contain;
   background: transparent;
   border-radius: 0;
-  filter: brightness(1.08);
+  filter: brightness(1.08) drop-shadow(0 0 8px rgba(255, 255, 255, .85));
 }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px 10px 10px 3px; color: #20211f; background: var(--yellow); font-weight: 850; font-size: 23px; font-style: italic; }
 .brand-text { display: grid; gap: 0; line-height: 1.05; letter-spacing: 1.8px; font-size: 16px; }
@@ -711,7 +710,7 @@ a { color: inherit; text-decoration: none; }
   filter: brightness(1.22) drop-shadow(0 8px 14px rgba(0, 0, 0, .32));
 }
 :root[data-theme="dark"] .sidebar-logo {
-  filter: brightness(1.18);
+  filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 255, 255, .85));
 }
 
 @media (max-width: 1150px) {
